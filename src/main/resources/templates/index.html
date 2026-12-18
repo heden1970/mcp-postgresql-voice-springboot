@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PostgreSQL Natural Language Test</title>
+<style>body{font-family:sans-serif;max-width:900px;margin:40px auto;padding:0 20px}textarea{width:100%;height:90px;padding:10px}button{margin-top:10px;padding:8px 18px}pre{background:#f4f4f4;padding:12px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:8px;text-align:left}</style></head>
+<body><h1>PostgreSQL 自然语言测试</h1>
+<p>例如：列出所有数据、插入一条名为 Alice 的数据、删除 id 为 1 的数据、把 id 为 1 的 name 修改为 Bob</p>
+<form method="post" action="/natural"><textarea id="command" name="command" placeholder="请输入自然语言命令 / Enter a database command" required></textarea><br><label for="voiceLanguage">语音语言：</label><select id="voiceLanguage"><option value="zh-CN">中文</option><option value="en-US">English</option></select> <button type="button" id="voiceButton">🎙️ 开始语音输入</button> <button type="submit">执行</button></form>
+<p id="voiceStatus"></p>
+<h2>输出</h2><pre th:text="${result ?: '等待执行...'}"></pre>
+<h2>当前 test 表内容</h2><table><tr><th>ID</th><th>Name</th></tr><tr th:each="row : ${rows}"><td th:text="${row.id}"></td><td th:text="${row.name}"></td></tr></table>
+<script>
+const voiceButton=document.getElementById('voiceButton');const command=document.getElementById('command');const voiceStatus=document.getElementById('voiceStatus');
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;const voiceLanguage=document.getElementById('voiceLanguage');
+if(!SpeechRecognition){voiceButton.disabled=true;voiceStatus.textContent='当前浏览器不支持语音识别，请使用 Chrome。';}
+else{const recognition=new SpeechRecognition();recognition.interimResults=false;recognition.continuous=false;
+voiceButton.addEventListener('click',()=>{recognition.lang=voiceLanguage.value;recognition.start();voiceButton.textContent='🎙️ 正在听...';voiceStatus.textContent='请说出数据库操作';});
+recognition.onresult=e=>{command.value=e.results[0][0].transcript;voiceButton.textContent='🎙️ 开始语音输入';voiceStatus.textContent='识别完成，请确认后点击执行。';};
+recognition.onerror=e=>{voiceButton.textContent='🎙️ 开始语音输入';voiceStatus.textContent='语音识别失败：'+e.error;};
+recognition.onend=()=>{voiceButton.textContent='🎙️ 开始语音输入';};}
+</script></body></html>

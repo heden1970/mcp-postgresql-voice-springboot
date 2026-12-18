@@ -1,0 +1,26 @@
+# Maven build output
+target/
+**/target/
+
+# Local notes and generated logs
+note*.txt
+*.log
+
+# IDE and operating-system files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+application-*.local.properties
+*.pem
+*.key
+secrets/
