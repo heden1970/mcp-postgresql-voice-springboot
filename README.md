@@ -1,5 +1,66 @@
 # MCP PostgreSQL Voice Spring Boot
 
+[English](#english) | [简体中文](#中文)
+
+## English
+
+A Spring Boot project for learning and demos. It uses MCP tools and a web page to operate on a PostgreSQL `test` table, with Chinese and English browser voice input.
+
+### Features
+
+- MCP Streamable HTTP server with tools to list, insert, delete, and update rows.
+- Thymeleaf page that displays the current table contents and accepts natural-language commands.
+- Ollama converts natural-language commands into a limited set of table operations. The default model is `llama3.2:3b`.
+- Browser voice input using the Web Speech API, with Chinese and English recognition options.
+- Health check at `GET /health`.
+
+### Requirements
+
+- Java 21
+- Maven 3.9 or later
+- Docker Compose for the sample PostgreSQL database, or a compatible database you provide
+- Ollama and `llama3.2:3b` for the web page's natural-language feature. Model inference is not required when using the MCP database tools directly.
+
+### Quick start
+
+Start PostgreSQL from the project root:
+
+```sh
+docker compose up -d db
+```
+
+For natural-language commands on the web page, make sure Ollama is running (launch the Ollama desktop app or run `ollama serve` in a separate terminal), then download the model:
+
+```sh
+ollama pull llama3.2:3b
+```
+
+Start the application:
+
+```sh
+mvn spring-boot:run
+```
+
+Open the page and endpoints:
+
+| Purpose | URL |
+| --- | --- |
+| Web page | http://127.0.0.1:8083/ |
+| Health check | http://127.0.0.1:8083/health |
+| MCP Streamable HTTP | http://127.0.0.1:8083/mcp |
+
+At startup, the application creates the `test(id, name)` table if it does not exist. The sample database is intended for local learning only. Override the database connection with the `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` environment variables. Override the Ollama URL and model with `OLLAMA_BASE_URL` and `OLLAMA_MODEL`.
+
+For more details, see the [architecture and tools](docs/ARCHITECTURE.md), [testing guide](docs/TESTING.md), and [GitHub upload guide](docs/GITHUB.md).
+
+### Note
+
+This is a local demo and does not provide user authentication. Do not expose it to the public internet or commit real database credentials to GitHub. Voice recognition is provided by the browser, so availability depends on the browser and its speech service.
+
+---
+
+## 中文
+
 一个用于学习和演示的 Spring Boot 项目：通过 MCP 工具和网页操作 PostgreSQL `test` 表，并提供中英文浏览器语音输入。
 
 ## 功能
