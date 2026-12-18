@@ -1,6 +1,64 @@
-# 项目结构与工作流程
+# Architecture and Workflow / 项目结构与工作流程
 
-## 目录
+[English](#english) | [简体中文](#中文)
+
+## English
+
+### Directory layout
+
+```text
+src/main/java/com/example/mcppostgres/
+  McpPostgresApplication.java  Spring Boot entry point
+  PostgresTools.java           MCP database tools
+  TestRepository.java          PostgreSQL queries and updates
+  TestPageController.java      Thymeleaf page and natural-language commands
+  HealthController.java        /health endpoint
+src/main/resources/
+  application.properties      Application and environment-variable settings
+  schema.sql                   Creates the sample table
+  templates/index.html         Web page, voice input, and data display
+agents/skills/
+  mcp-postgres-voice-health/   Health-check skill for this project
+docs/                          Project documentation
+compose.yaml                   Local PostgreSQL container
+```
+
+### Request flow
+
+```text
+MCP client ── /mcp ──> PostgresTools ──> TestRepository ──> PostgreSQL
+Browser ── /natural ──> Ollama parses command ──> TestRepository ──> PostgreSQL
+Browser voice ── Web Speech API ──> Input field ──> /natural
+```
+
+### MCP tools
+
+| Tool | Purpose | Parameters |
+| --- | --- | --- |
+| `list_test_rows` | List all rows | None |
+| `insert_test_row` | Insert one row | `name` |
+| `delete_test_row` | Delete one row by ID | `id` |
+| `update_test_row` | Update a row's name | `id`, `name` |
+
+The web natural-language endpoint only accepts the `list`, `insert`, `delete`, and `update` operations. It accesses the fixed `test` table using parameterized SQL.
+
+### Configuration
+
+| Environment variable | Default | Description |
+| --- | --- | --- |
+| `DB_URL` | `jdbc:postgresql://localhost:5432/test` | JDBC connection URL |
+| `DB_USERNAME` | `test` | Sample database user |
+| `DB_PASSWORD` | `test` | Sample database password |
+| `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | Ollama service URL |
+| `OLLAMA_MODEL` | `llama3.2:3b` | Model for natural-language parsing |
+
+The sample database credentials are for local learning only. For deployment, set your own environment variables and use a dedicated database account with limited permissions.
+
+---
+
+## 中文
+
+### 目录
 
 ```text
 src/main/java/com/example/mcppostgres/
@@ -19,7 +77,7 @@ docs/                          项目说明文档
 compose.yaml                   本地 PostgreSQL 容器
 ```
 
-## 请求流程
+### 请求流程
 
 ```text
 MCP 客户端 ── /mcp ──> PostgresTools ──> TestRepository ──> PostgreSQL
@@ -27,7 +85,7 @@ MCP 客户端 ── /mcp ──> PostgresTools ──> TestRepository ──> P
 浏览器语音 ── Web Speech API ──> 输入框 ──> /natural
 ```
 
-MCP 工具：
+### MCP 工具
 
 | 工具 | 作用 | 参数 |
 | --- | --- | --- |
@@ -38,7 +96,7 @@ MCP 工具：
 
 网页自然语言入口只接受 `list`、`insert`、`delete` 和 `update` 这几类操作，并通过参数化 SQL 访问固定的 `test` 表。
 
-## 配置
+### 配置
 
 | 环境变量 | 默认值 | 说明 |
 | --- | --- | --- |
